@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barcode Checksum Poster Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --background-light: #f4f7f6;
+            --text-color: #34495e;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            transition: all 0.3s ease-in-out;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--primary-color);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            font-size: 1rem;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #34495e;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+            /* Disembunyikan secara default */
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #message.success {
+            background-color: #e8f8f5;
+            color: var(--success-color);
+        }
+
+        #message.error {
+            background-color: #fceae9;
+            color: var(--error-color);
+        }
+
+        #barcode-display {
+            margin-top: 40px;
+            text-align: center;
+            border-top: 1px solid #ecf0f1;
+            padding-top: 30px;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #final-data-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-top: 15px;
+        }
+
+        .poster-mode {
+            background-color: white !important;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            width: 100vw;
+        }
+
+        .poster-mode .container {
+            box-shadow: none;
+            padding: 5vh;
+            max-width: 90vw;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .poster-mode #input-section,
+        .poster-mode .button-group {
+            display: none;
+        }
+
+        .poster-mode #barcode-display {
+            display: block;
+            opacity: 1;
+            margin: 0;
+            padding: 0;
+            border: none;
+            width: 100%;
+        }
+
+        .poster-mode #final-data-text {
+            font-size: 4vw;
+            margin-top: 30px;
+            letter-spacing: 2px;
+            word-spacing: 5px;
+        }
+
+        .poster-mode #barcode-svg {
+            max-width: 90%;
+            height: auto;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin-top: 20px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .poster-mode #final-data-text {
+                font-size: 6vw;
+            }
+        }
+
+        @media print {
+            body {
+                background: none;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 0;
+                margin: 0;
+                display: block;
+            }
+
+            .container {
+                box-shadow: none;
+                padding: 100px;
+                width: auto;
+                max-width: none;
+                margin: 0;
+            }
+
+            #input-section,
+            .button-group,
+            #message {
+                display: none !important;
+            }
+
+            #barcode-display {
+                display: block !important;
+                opacity: 1 !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                text-align: center;
+            }
+
+            #final-data-text {
+                font-size: 48pt !important;
+                margin-top: 30pt !important;
+            }
+
+            #barcode-svg {
+                width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="app-container">
+        <h1>Barcode EAN-13 Generator</h1>
+
+        <div id="input-section">
+            <label for="input-numbers">Masukkan 12 Digit Angka (Kode Produk):</label>
+            <input type="text" id="input-numbers" placeholder="Contoh: 871234567890" maxlength="12">
+
+            <div class="button-group">
+                <button onclick="generateBarcode()">Generate Barcode</button>
+                <button onclick="togglePosterMode(true)" id="view-poster-btn" disabled>View Poster Mode</button>
+            </div>
+
+            <div id="message" role="alert"></div>
+        </div>
+
+        <!-- Bagian Tampilan Barcode -->
+        <div id="barcode-display">
+            <svg id="barcode-svg"></svg>
+            <p id="final-data-text"></p>
+            <button onclick="togglePosterMode(false)" id="exit-poster-btn"
+                style="display: none; margin-top: 30px;">Kembali ke Generator</button>
+            <button onclick="window.print()" id="print-btn" style="display: none; margin-top: 10px;">Cetak
+                Poster</button>
+        </div>
+    </div>
+
+    <script>
+        const inputField = document.getElementById('input-numbers');
+        const displaySection = document.getElementById('barcode-display');
+        const finalDataText = document.getElementById('final-data-text');
+        const appContainer = document.getElementById('app-container');
+        const messageBox = document.getElementById('message');
+        const viewPosterBtn = document.getElementById('view-poster-btn');
+        const exitPosterBtn = document.getElementById('exit-poster-btn');
+        const printBtn = document.getElementById('print-btn');
+
+        let generatedBarcodeData = '';
+
+        inputField.addEventListener('input', (event) => {
+            event.target.value = event.target.value.replace(/[^0-9]/g, '').substring(0, 12);
+
+            viewPosterBtn.disabled = true;
+        });
+
+
+        /**
+         * Menampilkan pesan kepada pengguna (sukses atau error).
+         * @param {string} msg - Pesan yang akan ditampilkan.
+         * @param {string} type - 'success' atau 'error'.
+         */
+        function showMessage(msg, type) {
+            messageBox.textContent = msg;
+            messageBox.className = '';
+            messageBox.classList.add(type);
+            messageBox.style.display = 'block';
+
+            // Animasi fade in
+            setTimeout(() => messageBox.style.opacity = '1', 10);
+
+            // Sembunyikan pesan setelah 5 detik
+            setTimeout(() => {
+                messageBox.style.opacity = '0';
+                setTimeout(() => messageBox.style.display = 'none', 500);
+            }, 5000);
+        }
+
+        /**
+         * Menghitung digit checksum EAN-13.
+         * @param {string} input - 12 digit angka awal.
+         * @returns {number} Digit checksum (0-9).
+         */
+        function calculateEAN13Checksum(input) {
+            // Memastikan input adalah string 12 digit
+            if (typeof input !== 'string' || input.length !== 12 || !/^\d{12}$/.test(input)) {
+                return null;
+            }
+
+            let sum = 0;
+            for (let i = 0; i < 12; i++) {
+                const digit = parseInt(input[i]);
+                // Posisi Ganjil (ke-1, ke-3, dst) dikalikan 1
+                if ((i + 1) % 2 !== 0) {
+                    sum += digit * 1;
+                }
+                // Posisi Genap (ke-2, ke-4, dst) dikalikan 3
+                else {
+                    sum += digit * 3;
+                }
+            }
+
+            // Hitung Modulo 10
+            const remainder = sum % 10;
+            // Checksum adalah 10 dikurangi sisa, jika sisa 0 maka checksum juga 0
+            const checksum = remainder === 0 ? 0 : 10 - remainder;
+
+            return checksum;
+        }
+
+        /**
+         * Menghasilkan barcode lengkap dan menampilkannya.
+         */
+        function generateBarcode() {
+            const input = inputField.value;
+
+            if (input.length !== 12) {
+                showMessage("Input harus tepat 12 digit angka untuk EAN-13.", 'error');
+                displaySection.style.opacity = '0';
+                setTimeout(() => displaySection.style.display = 'none', 500);
+                viewPosterBtn.disabled = true;
+                return;
+            }
+
+            const checksum = calculateEAN13Checksum(input);
+            if (checksum === null) {
+                showMessage("Terjadi kesalahan dalam perhitungan checksum.", 'error');
+                return;
+            }
+
+            // Gabungkan input dan checksum
+            generatedBarcodeData = input + checksum;
+
+            // Tampilkan data lengkap
+            finalDataText.textContent = generatedBarcodeData;
+
+            // Generate Barcode menggunakan JsBarcode
+            try {
+                JsBarcode("#barcode-svg", generatedBarcodeData, {
+                    format: "EAN13",
+                    displayValue: true,
+                    width: 2,
+                    height: 100,
+                    margin: 10,
+                    textMargin: 5
+                });
+
+                // Tampilkan hasil
+                displaySection.style.display = 'block';
+                setTimeout(() => displaySection.style.opacity = '1', 10);
+                viewPosterBtn.disabled = false;
+                showMessage(`Barcode EAN-13 (dengan checksum ${checksum}) berhasil dibuat!`, 'success');
+
+            } catch (error) {
+                showMessage("Gagal generate barcode. Cek format data.", 'error');
+                console.error("JsBarcode Error:", error);
+            }
+        }
+
+        /**
+         * Mengaktifkan atau menonaktifkan Poster Mode.
+         * @param {boolean} activate - True untuk masuk Poster Mode, False untuk keluar.
+         */
+        function togglePosterMode(activate) {
+            if (activate) {
+                if (!generatedBarcodeData) {
+                    showMessage("Mohon generate barcode terlebih dahulu.", 'error');
+                    return;
+                }
+                // Masuk ke Poster Mode
+                document.body.classList.add('poster-mode');
+                exitPosterBtn.style.display = 'block';
+                printBtn.style.display = 'block';
+                // Update styling barcode agar lebih besar
+                JsBarcode("#barcode-svg", generatedBarcodeData, {
+                    format: "EAN13",
+                    displayValue: true,
+                    width: 3, // Lebar batang lebih tebal
+                    height: 200, // Ketinggian lebih besar
+                    margin: 0,
+                    textMargin: 20
+                });
+            } else {
+                // Keluar dari Poster Mode
+                document.body.classList.remove('poster-mode');
+                exitPosterBtn.style.display = 'none';
+                printBtn.style.display = 'none';
+                // Kembalikan styling barcode ke ukuran normal
+                if (generatedBarcodeData) {
+                    JsBarcode("#barcode-svg", generatedBarcodeData, {
+                        format: "EAN13",
+                        displayValue: true,
+                        width: 2,
+                        height: 100,
+                        margin: 10,
+                        textMargin: 5
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>
